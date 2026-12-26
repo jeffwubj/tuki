@@ -1,0 +1,28 @@
+# macOS / Xcode / SwiftPM
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+*.moved-aside
+*.xcuserstate
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.dmg
+*.pkg
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.p12
+*.cer
+*.mobileprovision
+
+# Editor / Web
+node_modules/
+dist/
+.next/

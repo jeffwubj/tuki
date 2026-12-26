@@ -1,0 +1,28 @@
+---
+description: 设计或修改本仓任意项目的 macOS 桌面客户端 UI 时使用；适用于原生、Electron、Tauri 等客户端，不限于 mac-tool。跳过 iOS、纯浏览器网站、后端、CLI 与无关维护。
+alwaysApply: false
+---
+
+# macOS Pro-Tool UI/UX
+
+当目标产品是 macOS 桌面客户端时，本规则适用于仓库内所有项目，不以项目名或目录为边界。先识别实际 UI 技术栈，再用对应平台能力实现；纯浏览器网站即使在 Mac 上打开也不属于 macOS 客户端 UI。兼容其他平台时，将 Mac 专属行为限定在 macOS，其他平台沿用其原生规范。
+
+## 窗口与材质
+
+- 使用融合式紧凑标题栏，让系统红绿灯自然融入左侧侧边栏顶部或主工具栏。SwiftUI 使用 `.windowStyle(.hiddenTitleBar)` 与 `.windowToolbarStyle(.unifiedCompact)`；Electron/Tauri 使用 `titleBarStyle: 'hiddenInset'`。保留红绿灯安全区域，勿遮挡窗口控件或关键内容。
+- 建立三层材质：侧边栏使用系统原生半透明 Vibrancy（SwiftUI `.ultraThinMaterial`）；主画布以有层次的底色与侧边栏区分（暗色可参考 `#141416`）；悬浮卡片/面板比画布亮约 3%–5%（暗色可参考 `#1C1C1F`），以 `white.opacity(0.08)` 一类 1px 顶光描边收边。
+- 避免死黑、死白、粗重灰色分隔线。浅色模式采用语义相反但层级相同的材质、亮度和描边；不要将暗色十六进制颜色直接套用到浅色模式。
+- 仅当框架或当前系统版本支持时使用指定 API；如有兼容限制，采用该框架可用的 macOS 原生等效方案，并遵守现有部署目标。
+
+## 桌面密度与排版
+
+- 这是桌面效率工具：输入框、按钮、下拉菜单通常为 28–32pt，紧凑控件可为 24pt；SwiftUI 优先 `.controlSize(.small)` 或 `.regular`。避免超过 44pt 的常规操作控件。
+- 以 11–13pt 为主，通过字重和语义透明度建立层级：主要文字 100%、次要文字约 65%、辅助文字约 40%。保持可读性与足够对比度。
+- IP、端口、延迟、进度、时间戳及统计数字使用等宽数字（SwiftUI `.monospacedDigit()`；Web 技术栈使用 `font-variant-numeric: tabular-nums`）。
+- 使用同心圆角：大分组容器约 10pt，内部卡片 8pt，按钮与输入框 6pt，Badge 4pt。服从平台系统窗口外圆角。
+
+## 原生桌面交互
+
+- 窗口失焦时，高亮控件和侧边栏选中态褪为柔和中性色。SwiftUI 使用 `@Environment(\.appearsActive)`；其他技术栈监听对应的窗口激活状态，提供等效视觉状态。
+- 列表行和图标按钮提供细腻 hover 背景，暗色模式可用 `white.opacity(0.05)`，浅色模式用语义匹配的中性高亮。对存在上下文操作的列表项和图标控件提供原生右键菜单；菜单内容应与当前对象和状态相关。
+- 配置页采用 macOS《系统设置》式分组内嵌表单：圆角半透明分组中，左侧放标题与较小的说明，右侧水平对齐 Toggle、Picker 或紧凑输入框。窄窗口下允许自然换行，不牺牲控件可用性。
